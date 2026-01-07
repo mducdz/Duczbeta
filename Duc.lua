@@ -1,132 +1,205 @@
 
 local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
+local player = Players.LocalPlayer
 
-local ScreenGUI = Instance.new("ScreenGui")
-ScreenGUI.Name = "PremiumBananaUI"
-ScreenGUI.Parent = game.CoreGui
+-- ScreenGui
+local gui = Instance.new("ScreenGui")
+gui.Name = "RedzStyleUI"
+gui.ResetOnSpawn = false
+gui.Parent = game.CoreGui
 
--- Main Frame
-local Main = Instance.new("Frame",ScreenGUI)
-Main.Size = UDim2.new(0, 450, 0, 300)
-Main.Position = UDim2.new(0.5, -225, 0.5, -150)
-Main.BackgroundColor3 = Color3.fromRGB(30,30,30)
-Main.ClipsDescendants = true
-Main.Active = true
-Main.Draggable = true
-Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 14)
+-- Main
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.fromOffset(700, 420)
+main.Position = UDim2.fromScale(0.5, 0.5)
+main.AnchorPoint = Vector2.new(0.5, 0.5)
+main.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+main.BorderSizePixel = 0
+main.Active = true
+main.Draggable = true
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 14)
 
 -- Shadow
-local Shadow = Instance.new("ImageLabel",Main)
-Shadow.Size = UDim2.new(1,20,1,20)
-Shadow.Position = UDim2.new(0,-10,0,-10)
-Shadow.Image = "rbxassetid://1316045217"
-Shadow.ImageTransparency = 0.6
-Shadow.BackgroundTransparency = 1
-Shadow.ZIndex = 0
+local shadow = Instance.new("ImageLabel", main)
+shadow.Size = UDim2.new(1, 40, 1, 40)
+shadow.Position = UDim2.new(0, -20, 0, -20)
+shadow.Image = "rbxassetid://1316045217"
+shadow.ImageTransparency = 0.55
+shadow.BackgroundTransparency = 1
+shadow.ZIndex = 0
 
--- Title
-local Title = Instance.new("TextLabel",Main)
-Title.Text = "🍌 Premium Hub UI"
-Title.Font = Enum.Font.GothamBold
-Title.TextSize = 22
-Title.TextColor3 = Color3.fromRGB(255, 220, 100)
-Title.BackgroundTransparency = 1
-Title.Position = UDim2.new(0,15,0,10)
-Title.Size = UDim2.new(1,-30,0,30)
+-- Top bar
+local top = Instance.new("Frame", main)
+top.Size = UDim2.new(1, 0, 0, 46)
+top.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+top.BorderSizePixel = 0
+Instance.new("UICorner", top).CornerRadius = UDim.new(0, 14)
 
--- Tab Bar
-local Tabs = Instance.new("Frame",Main)
-Tabs.Size = UDim2.new(0,100,1,-50)
-Tabs.Position = UDim2.new(0,10,0,50)
-Tabs.BackgroundTransparency = 1
+local title = Instance.new("TextLabel", top)
+title.Size = UDim2.new(1, -60, 1, 0)
+title.Position = UDim2.new(0, 14, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "🔥 Redz Style Hub"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.TextColor3 = Color3.fromRGB(255, 90, 90)
+title.TextXAlignment = Left
 
-local TabList = Instance.new("UIListLayout",Tabs)
-TabList.Padding = UDim.new(0,10)
-TabList.SortOrder = Enum.SortOrder.LayoutOrder
+local close = Instance.new("TextButton", top)
+close.Size = UDim2.fromOffset(28, 28)
+close.Position = UDim2.new(1, -36, 0.5, -14)
+close.Text = "✕"
+close.Font = Enum.Font.GothamBold
+close.TextSize = 16
+close.TextColor3 = Color3.new(1,1,1)
+close.BackgroundColor3 = Color3.fromRGB(180, 60, 60)
+Instance.new("UICorner", close).CornerRadius = UDim.new(1, 0)
+close.MouseButton1Click:Connect(function()
+	gui:Destroy()
+end)
 
--- Content Frame
-local Content = Instance.new("Frame",Main)
-Content.Size = UDim2.new(1,-130,1,-50)
-Content.Position = UDim2.new(0,120,0,50)
-Content.BackgroundTransparency = 1
+-- Sidebar
+local side = Instance.new("Frame", main)
+side.Size = UDim2.new(0, 170, 1, -46)
+side.Position = UDim2.new(0, 0, 0, 46)
+side.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+side.BorderSizePixel = 0
 
--- Create Tab function
+local sideList = Instance.new("UIListLayout", side)
+sideList.Padding = UDim.new(0, 6)
+
+-- Content
+local content = Instance.new("Frame", main)
+content.Size = UDim2.new(1, -170, 1, -46)
+content.Position = UDim2.new(0, 170, 0, 46)
+content.BackgroundTransparency = 1
+
+-- Helpers
+local tabs = {}
+local pages = {}
+
 local function createTab(name)
-    local btn = Instance.new("TextButton",Tabs)
-    btn.Text = name
-    btn.Font = Enum.Font.Gotham
-    btn.TextSize = 15
-    btn.TextColor3 = Color3.fromRGB(255,255,255)
-    btn.BackgroundColor3 = Color3.fromRGB(45,45,45)
-    btn.Size = UDim2.new(1,0,0,35)
-    Instance.new("UICorner",btn).CornerRadius = UDim.new(0,10)
-    
-    btn.MouseEnter:Connect(function()
-        TweenService:Create(btn,TweenInfo.new(0.2),{BackgroundColor3 = Color3.fromRGB(255,215,90)}):Play()
-    end)
-    btn.MouseLeave:Connect(function()
-        TweenService:Create(btn,TweenInfo.new(0.2),{BackgroundColor3 = Color3.fromRGB(45,45,45)}):Play()
-    end)
+	local b = Instance.new("TextButton", side)
+	b.Size = UDim2.new(1, -12, 0, 36)
+	b.Position = UDim2.new(0, 6, 0, 0)
+	b.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+	b.Text = "  "..name
+	b.Font = Enum.Font.Gotham
+	b.TextSize = 14
+	b.TextColor3 = Color3.fromRGB(220,220,220)
+	b.TextXAlignment = Left
+	b.AutoButtonColor = false
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 10)
 
-    return btn
+	b.MouseEnter:Connect(function()
+		TweenService:Create(b, TweenInfo.new(0.15), {
+			BackgroundColor3 = Color3.fromRGB(70, 40, 40)
+		}):Play()
+	end)
+	b.MouseLeave:Connect(function()
+		if tabs[name] ~= b then
+			TweenService:Create(b, TweenInfo.new(0.15), {
+				BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+			}):Play()
+		end
+	end)
+
+	local page = Instance.new("Frame", content)
+	page.Size = UDim2.new(1, -20, 1, -20)
+	page.Position = UDim2.new(0, 10, 0, 10)
+	page.Visible = false
+	page.BackgroundTransparency = 1
+
+	pages[name] = page
+
+	b.MouseButton1Click:Connect(function()
+		for k, v in pairs(pages) do v.Visible = false end
+		for _, t in pairs(side:GetChildren()) do
+			if t:IsA("TextButton") then
+				TweenService:Create(t, TweenInfo.new(0.15), {
+					BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+				}):Play()
+			end
+		end
+		page.Visible = true
+		TweenService:Create(b, TweenInfo.new(0.15), {
+			BackgroundColor3 = Color3.fromRGB(140, 50, 50)
+		}):Play()
+	end)
+
+	tabs[name] = b
+	return page
 end
 
--- Tab Buttons
-local homeTab = createTab("🏠 Home")
-local playerTab = createTab("👤 Player")
+-- Create 10 tabs
+local tabNames = {
+	"Home","Player","Combat","Auto Farm","Game",
+	"Visual","Teleport","Misc","Settings","Other"
+}
 
--- Content for Home
-local homeLabel = Instance.new("TextLabel",Content)
-homeLabel.Text = "Welcome to Premium Hub UI!"
-homeLabel.Font = Enum.Font.Gotham
+for _, n in ipairs(tabNames) do
+	createTab(n)
+end
+
+-- Default open Home
+pages["Home"].Visible = true
+TweenService:Create(tabs["Home"], TweenInfo.new(0.1), {
+	BackgroundColor3 = Color3.fromRGB(140, 50, 50)
+}):Play()
+
+-- Sample content (Home)
+local homeLabel = Instance.new("TextLabel", pages["Home"])
+homeLabel.Size = UDim2.new(1, 0, 0, 30)
+homeLabel.Text = "Welcome to Redz-Style UI (UI Only)"
+homeLabel.Font = Enum.Font.GothamBold
 homeLabel.TextSize = 18
-homeLabel.TextColor3 = Color3.fromRGB(255,255,255)
+homeLabel.TextColor3 = Color3.new(1,1,1)
 homeLabel.BackgroundTransparency = 1
-homeLabel.Position = UDim2.new(0,0,0,10)
-homeLabel.Size = UDim2.new(1,0,0,30)
 
--- Player Tab UI
-local playerFrame = Instance.new("Frame",Content)
-playerFrame.Size = UDim2.new(1,0,1,0)
-playerFrame.BackgroundTransparency = 1
-playerFrame.Visible = false
+-- Toggle sample
+local function createToggle(parent, text, y)
+	local frame = Instance.new("Frame", parent)
+	frame.Size = UDim2.new(1, -20, 0, 42)
+	frame.Position = UDim2.new(0, 10, 0, y)
+	frame.BackgroundColor3 = Color3.fromRGB(35,35,35)
+	Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
 
-local speedLabel = Instance.new("TextLabel",playerFrame)
-speedLabel.Text = "WalkSpeed"
-speedLabel.Font = Enum.Font.Gotham
-speedLabel.TextSize = 14
-speedLabel.TextColor3 = Color3.fromRGB(255,255,255)
-speedLabel.BackgroundTransparency = 1
-speedLabel.Position = UDim2.new(0,0,0,50)
-speedLabel.Size = UDim2.new(0,120,0,25)
+	local lbl = Instance.new("TextLabel", frame)
+	lbl.Size = UDim2.new(1, -80, 1, 0)
+	lbl.Position = UDim2.new(0, 12, 0, 0)
+	lbl.Text = text
+	lbl.Font = Enum.Font.Gotham
+	lbl.TextSize = 14
+	lbl.TextColor3 = Color3.new(1,1,1)
+	lbl.BackgroundTransparency = 1
+	lbl.TextXAlignment = Left
 
-local speedSlider = Instance.new("TextButton",playerFrame)
-speedSlider.Text = "Speed: 16"
-speedSlider.Font = Enum.Font.Gotham
-speedSlider.TextSize = 14
-speedSlider.TextColor3 = Color3.new(1,1,1)
-speedSlider.BackgroundColor3 = Color3.fromRGB(60,60,60)
-speedSlider.Position = UDim2.new(0,130,0,50)
-speedSlider.Size = UDim2.new(0,150,0,25)
-Instance.new("UICorner",speedSlider).CornerRadius = UDim.new(0,10)
+	local btn = Instance.new("TextButton", frame)
+	btn.Size = UDim2.fromOffset(50, 24)
+	btn.Position = UDim2.new(1, -62, 0.5, -12)
+	btn.Text = "OFF"
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 12
+	btn.TextColor3 = Color3.new(1,1,1)
+	btn.BackgroundColor3 = Color3.fromRGB(90,90,90)
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(1,0)
 
-local walkSpeed = 16
+	local on = false
+	btn.MouseButton1Click:Connect(function()
+		on = not on
+		btn.Text = on and "ON" or "OFF"
+		btn.BackgroundColor3 = on and Color3.fromRGB(180,60,60) or Color3.fromRGB(90,90,90)
+	end)
+end
 
-speedSlider.MouseButton1Click:Connect(function()
-    walkSpeed = walkSpeed + 5
-    if walkSpeed > 300 then walkSpeed = 16 end
-    speedSlider.Text = "Speed: " .. walkSpeed
-    game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = walkSpeed
-end)
+createToggle(pages["Home"], "Example Toggle", 50)
 
--- Switch tabs
-homeTab.MouseButton1Click:Connect(function()
-    homeLabel.Visible = true
-    playerFrame.Visible = false
-end)
-
-playerTab.MouseButton1Click:Connect(function()
-    homeLabel.Visible = false
-    playerFrame.Visible = true
+-- Toggle UI hotkey
+UIS.InputBegan:Connect(function(i, g)
+	if g then return end
+	if i.KeyCode == Enum.KeyCode.RightControl then
+		main.Visible = not main.Visible
+	end
 end)
